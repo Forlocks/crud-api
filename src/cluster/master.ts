@@ -4,8 +4,8 @@ import { cpus } from 'node:os';
 import Fastify from 'fastify';
 
 import type { Worker } from 'node:cluster';
-import { Product } from '../types/Product';
-import { IPCMessage } from '../types/Ipc';
+import { Product } from '../types/Product.js';
+import { IPCMessage } from '../types/Ipc.js';
 
 const PORT = Number(process.env.PORT) || 4000;
 
@@ -125,5 +125,5 @@ if (cluster.isPrimary) {
     console.log(`Load balancer running on http://localhost:${PORT}`);
   });
 } else {
-  import('./worker');
+  import('./worker.js');
 }

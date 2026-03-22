@@ -1,11 +1,11 @@
 import Fastify, { FastifyError } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 
-import { productSchema } from './schemas/product.schema';
-import { productIdSchema } from './schemas/productId.schema';
-import { sendToMaster } from './cluster/ipc';
+import { productSchema } from './schemas/product.schema.js';
+import { productIdSchema } from './schemas/productId.schema.js';
+import { sendToMaster } from './cluster/ipc.js';
 
-import { Product } from './types/Product';
+import { Product } from './types/Product.js';
 
 const products: Product[] = [];
 const isMulti = !!process.send;

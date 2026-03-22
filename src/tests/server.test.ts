@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { createApp } from '../app';
+import { createApp } from '../app.js';
 
-import { Product } from '../types/Product';
+import { Product } from '../types/Product.js';
 
 describe('Scenario 1: Create and Get Product', () => {
   let app: any;
