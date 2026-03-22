@@ -74,6 +74,51 @@ export function createApp() {
       return reply.status(201).send(newProduct);
   });
 
+  app.put('/api/products/:productId', async (request, reply) => {
+    const { productId } = request.params as { productId: string };
+    const idResult = productIdSchema.safeParse(productId);
+
+    if (!idResult.success) {
+      return reply.status(400).send({
+        message: 'Validation error',
+        errors: idResult.error.issues.map(issue => ({
+          param: 'productId',
+          message: issue.message,
+        })),
+      });
+    }
+
+    const productIndex = products.findIndex(prod => prod.id === productId);
+
+    if (productIndex === -1) {
+      return reply.status(404).send({
+        message: 'Product not found',
+      });
+    }
+
+    const result = productSchema.safeParse(request.body);
+
+    if (!result.success) {
+      return reply.status(400).send({
+        message: 'Validation error',
+        errors: result.error.issues.map(issue => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+    }
+
+    const product = products[productIndex];
+    const updatedProduct = {
+      id: product.id,
+      ...result.data,
+    }
+
+    products[productIndex] = updatedProduct
+
+    return reply.status(200).send(updatedProduct);
+  });
+
   app.delete('/api/products/:productId', async (request, reply) => {
     const { productId } = request.params as { productId: string };
     const result = productIdSchema.safeParse(productId);
