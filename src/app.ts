@@ -10,7 +10,7 @@ import { Product } from './types/Product';
 const products: Product[] = [];
 const isMulti = !!process.send;
 
-export function createApp() {
+export function createApp(useCluster = isMulti) {
   const app = Fastify();
 
   app.setNotFoundHandler((_, reply) => {
@@ -34,7 +34,7 @@ export function createApp() {
   });
 
   app.get('/api/products', async (_, reply) => {
-    if (!isMulti) {
+    if (!useCluster) {
       return reply.status(200).send(products);
     }
 
@@ -56,7 +56,7 @@ export function createApp() {
       });
     }
 
-    if (!isMulti) {
+    if (!useCluster) {
       const product = products.find(p => p.id === productId);
 
       if (!product) {
@@ -97,7 +97,7 @@ export function createApp() {
       ...result.data,
     };
 
-    if (!isMulti) {
+    if (!useCluster) {
       products.push(newProduct);
       return reply.status(201).send(newProduct);
     }
@@ -133,7 +133,7 @@ export function createApp() {
       });
     }
 
-    if (!isMulti) {
+    if (!useCluster) {
       const index = products.findIndex(p => p.id === productId);
 
       if (index === -1) {
@@ -180,7 +180,7 @@ export function createApp() {
       });
     }
 
-    if (!isMulti) {
+    if (!useCluster) {
       const index = products.findIndex(p => p.id === productId);
 
       if (index === -1) {

@@ -1,4 +1,4 @@
-import { IPCResponse } from "../types/ipc";
+import { IPCResponse } from "../types/Ipc";
 
 let requestId = 0;
 const pending = new Map();

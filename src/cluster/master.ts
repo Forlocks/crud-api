@@ -5,7 +5,7 @@ import Fastify from 'fastify';
 
 import type { Worker } from 'node:cluster';
 import { Product } from '../types/Product';
-import { IPCMessage } from '../types/ipc';
+import { IPCMessage } from '../types/Ipc';
 
 const PORT = Number(process.env.PORT) || 4000;
 
