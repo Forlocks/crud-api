@@ -1,0 +1,25 @@
+{
+  "name": "crud-api",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Forlocks/crud-api#readme",
+  "bugs": {
+    "url": "https://github.com/Forlocks/crud-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Forlocks/crud-api.git"
+  },
+  "license": "ISC",
+  "author": "Forlocks",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.3",
+    "globals": "^17.4.0"
+  }
+}
