@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createApp } from '../app.js';
 
+import { FastifyInstance } from 'fastify';
 import { Product } from '../types/Product.js';
 
-describe('Scenario 1: Create and Get Product', () => {
-  let app: any;
+describe('Scn 1: Create and Get Product', () => {
+  let app: FastifyInstance;
   let createdProduct: Product;
 
   beforeAll(async () => {
@@ -56,8 +57,8 @@ describe('Scenario 1: Create and Get Product', () => {
   });
 });
 
-describe('Scenario 2: Update and Get Product', () => {
-  let app: any;
+describe('Scn 2: Update and Get Product', () => {
+  let app: FastifyInstance;
   let createdProduct: Product;
 
   beforeAll(async () => {
@@ -123,8 +124,8 @@ describe('Scenario 2: Update and Get Product', () => {
   });
 });
 
-describe('Scenario 3: Delete and Get Product', () => {
-  let app: any;
+describe('Scn 3: Delete and Get Product', () => {
+  let app: FastifyInstance;
   let createdProduct: Product;
 
   beforeAll(async () => {
