@@ -100,7 +100,11 @@ if (cluster.isPrimary) {
 
     try {
       const headers = Object.fromEntries(
-        Object.entries(request.headers).filter(([_, value]) => typeof value === 'string')
+        Object.entries(request.headers).filter(
+          ([key, value]) =>
+            typeof value === 'string' &&
+            !['content-length', 'transfer-encoding', 'connection'].includes(key.toLowerCase())
+        )
       ) as Record<string, string>;
 
       const response = await fetch(`http://localhost:${currentWorker.port}${request.url}`, {
