@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 
 import type { Worker } from 'node:cluster';
 import { Product } from '../types/Product';
+import { IPCMessage } from '../types/ipc';
 
 const PORT = Number(process.env.PORT) || 4000;
 
@@ -23,10 +24,10 @@ if (cluster.isPrimary) {
 
     workers.push({ worker, port });
 
-    worker.on('message', function(this: Worker, msg: any) {
+    worker.on('message', function(this: Worker, msg: IPCMessage) {
       const { type, data, requestId } = msg;
 
-      let result: any;
+      let result;
 
       try {
         switch (type) {

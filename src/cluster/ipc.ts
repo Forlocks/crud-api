@@ -1,7 +1,9 @@
+import { IPCResponse } from "../types/ipc";
+
 let requestId = 0;
 const pending = new Map();
 
-export function sendToMaster(type: string, data?: any): Promise<any> {
+export function sendToMaster(type: string, data?: unknown): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const id = requestId++;
 
@@ -11,7 +13,7 @@ export function sendToMaster(type: string, data?: any): Promise<any> {
   });
 }
 
-process.on('message', (msg: any) => {
+process.on('message', (msg: IPCResponse) => {
   const { requestId, result, error } = msg;
   const handler = pending.get(requestId);
 

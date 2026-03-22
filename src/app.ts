@@ -5,6 +5,11 @@ import { productSchema } from './schemas/product.schema';
 import { productIdSchema } from './schemas/productId.schema';
 import { sendToMaster } from './cluster/ipc';
 
+import { Product } from './types/Product';
+
+const products: Product[] = [];
+const isMulti = !!process.send;
+
 export function createApp() {
   const app = Fastify();
 
@@ -29,8 +34,12 @@ export function createApp() {
   });
 
   app.get('/api/products', async (_, reply) => {
-    const products = await sendToMaster('GET_ALL');
-    return reply.status(200).send(products);
+    if (!isMulti) {
+      return reply.status(200).send(products);
+    }
+
+    const result = await sendToMaster('GET_ALL');
+    return reply.status(200).send(result);
   });
 
   app.get('/api/products/:productId', async (request, reply) => {
@@ -45,6 +54,18 @@ export function createApp() {
           message: issue.message,
         })),
       });
+    }
+
+    if (!isMulti) {
+      const product = products.find(p => p.id === productId);
+
+      if (!product) {
+        return reply.status(404).send({
+          message: 'Product not found',
+        });
+      }
+
+      return reply.status(200).send(product);
     }
 
     const product = await sendToMaster('GET_ONE', { id: productId });
@@ -75,6 +96,11 @@ export function createApp() {
       id: uuidv4(),
       ...result.data,
     };
+
+    if (!isMulti) {
+      products.push(newProduct);
+      return reply.status(201).send(newProduct);
+    }
 
     const created = await sendToMaster('CREATE', newProduct);
 
@@ -107,6 +133,25 @@ export function createApp() {
       });
     }
 
+    if (!isMulti) {
+      const index = products.findIndex(p => p.id === productId);
+
+      if (index === -1) {
+        return reply.status(404).send({
+          message: 'Product not found',
+        });
+      }
+
+      const updated = {
+        id: productId,
+        ...bodyResult.data,
+      };
+
+      products[index] = updated;
+
+      return reply.status(200).send(updated);
+    }
+
     const updated = await sendToMaster('UPDATE', {
       id: productId,
       ...bodyResult.data,
@@ -133,6 +178,20 @@ export function createApp() {
           message: issue.message,
         })),
       });
+    }
+
+    if (!isMulti) {
+      const index = products.findIndex(p => p.id === productId);
+
+      if (index === -1) {
+        return reply.status(404).send({
+          message: 'Product not found',
+        });
+      }
+
+      products.splice(index, 1);
+
+      return reply.status(204).send();
     }
 
     const deleted = await sendToMaster('DELETE', { id: productId });
