@@ -15,9 +15,10 @@
   "type": "module",
   "main": "server.ts",
   "scripts": {
-    "start:dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start:prod": "npm run build && node dist/server.ts"
+    "start:dev": "tsx watch src/server.ts",
+    "start:prod": "npm run build && node dist/server.js",
+    "start:multi": "tsx src/cluster/master.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

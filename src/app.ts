@@ -1,9 +1,9 @@
 import Fastify, { FastifyError } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 
-import { products } from './store/db';
 import { productSchema } from './schemas/product.schema';
 import { productIdSchema } from './schemas/productId.schema';
+import { sendToMaster } from './cluster/ipc';
 
 export function createApp() {
   const app = Fastify();
@@ -27,8 +27,9 @@ export function createApp() {
       errors: [],
     });
   });
-  
+
   app.get('/api/products', async (_, reply) => {
+    const products = await sendToMaster('GET_ALL');
     return reply.status(200).send(products);
   });
 
@@ -46,7 +47,7 @@ export function createApp() {
       });
     }
 
-    const product = products.find(prod => prod.id === productId);
+    const product = await sendToMaster('GET_ONE', { id: productId });
 
     if (!product) {
       return reply.status(404).send({
@@ -58,26 +59,26 @@ export function createApp() {
   });
 
   app.post('/api/products', async (request, reply) => {
-      const result = productSchema.safeParse(request.body);
+    const result = productSchema.safeParse(request.body);
 
-      if (!result.success) {
-        return reply.status(400).send({
-          message: 'Validation error',
-          errors: result.error.issues.map(issue => ({
-            field: issue.path.join('.'),
-            message: issue.message,
-          })),
-        });
-      }
+    if (!result.success) {
+      return reply.status(400).send({
+        message: 'Validation error',
+        errors: result.error.issues.map(issue => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+    }
 
-      const newProduct = {
-        id: uuidv4(),
-        ...result.data,
-      };
+    const newProduct = {
+      id: uuidv4(),
+      ...result.data,
+    };
 
-      products.push(newProduct);
+    const created = await sendToMaster('CREATE', newProduct);
 
-      return reply.status(201).send(newProduct);
+    return reply.status(201).send(created);
   });
 
   app.put('/api/products/:productId', async (request, reply) => {
@@ -94,35 +95,30 @@ export function createApp() {
       });
     }
 
-    const productIndex = products.findIndex(prod => prod.id === productId);
+    const bodyResult = productSchema.safeParse(request.body);
 
-    if (productIndex === -1) {
-      return reply.status(404).send({
-        message: 'Product not found',
-      });
-    }
-
-    const result = productSchema.safeParse(request.body);
-
-    if (!result.success) {
+    if (!bodyResult.success) {
       return reply.status(400).send({
         message: 'Validation error',
-        errors: result.error.issues.map(issue => ({
+        errors: bodyResult.error.issues.map(issue => ({
           field: issue.path.join('.'),
           message: issue.message,
         })),
       });
     }
 
-    const product = products[productIndex];
-    const updatedProduct = {
-      id: product.id,
-      ...result.data,
+    const updated = await sendToMaster('UPDATE', {
+      id: productId,
+      ...bodyResult.data,
+    });
+
+    if (!updated) {
+      return reply.status(404).send({
+        message: 'Product not found',
+      });
     }
 
-    products[productIndex] = updatedProduct
-
-    return reply.status(200).send(updatedProduct);
+    return reply.status(200).send(updated);
   });
 
   app.delete('/api/products/:productId', async (request, reply) => {
@@ -139,15 +135,13 @@ export function createApp() {
       });
     }
 
-    const productIndex = products.findIndex(prod => prod.id === productId);
+    const deleted = await sendToMaster('DELETE', { id: productId });
 
-    if (productIndex === -1) {
+    if (!deleted) {
       return reply.status(404).send({
         message: 'Product not found',
       });
     }
-
-    products.splice(productIndex, 1);
 
     return reply.status(204).send();
   });

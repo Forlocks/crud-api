@@ -6,8 +6,15 @@ dotenv.config();
 const PORT = Number(process.env.PORT) || 4000;
 
 const start = async () => {
-  const app = createApp();
-  await app.listen({ port: PORT });
+  try {
+    const app = createApp();
+    await app.listen({ port: PORT });
+
+    console.log(`Server running at http://localhost:${PORT}`);
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
+  }
 };
 
 start();
