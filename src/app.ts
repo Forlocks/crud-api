@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { products } from './store/db';
 import { productSchema } from './schemas/product.schema';
+import { productIdSchema } from './schemas/productId.schema';
 
 export function createApp() {
   const app = Fastify();
@@ -25,6 +26,31 @@ export function createApp() {
     return reply.status(200).send(products);
   });
 
+  app.get('/api/products/:productId', async (request, reply) => {
+    const { productId } = request.params as { productId: string };
+    const result = productIdSchema.safeParse(productId);
+
+    if (!result.success) {
+      return reply.status(400).send({
+        message: 'Validation error',
+        errors: result.error.issues.map(issue => ({
+          param: issue.path,
+          message: issue.message,
+        })),
+      });
+    }
+
+    const product = products.find(prod => prod.id === productId);
+
+    if (!product) {
+      return reply.status(404).send({
+        message: 'Product not found',
+      });
+    }
+
+    return reply.status(200).send(product);
+  });
+
   app.post('/api/products', async (request, reply) => {
       const result = productSchema.safeParse(request.body);
 
@@ -32,7 +58,7 @@ export function createApp() {
         return reply.status(400).send({
           message: 'Validation error',
           errors: result.error.issues.map(issue => ({
-            field: issue.path.join('.'),
+            field: issue.path,
             message: issue.message,
           })),
         });
