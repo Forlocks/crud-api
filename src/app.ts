@@ -8,6 +8,12 @@ import { productIdSchema } from './schemas/productId.schema';
 export function createApp() {
   const app = Fastify();
 
+  app.setNotFoundHandler((_, reply) => {
+    return reply.status(404).send({
+      message: 'Route not found',
+    });
+  });
+
   app.setErrorHandler((error: FastifyError, _, reply) => {
     if (error.code === 'FST_ERR_CTP_INVALID_JSON_BODY') {
       return reply.status(400).send({
