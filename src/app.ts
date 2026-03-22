@@ -34,7 +34,7 @@ export function createApp() {
       return reply.status(400).send({
         message: 'Validation error',
         errors: result.error.issues.map(issue => ({
-          param: issue.path,
+          param: 'productId',
           message: issue.message,
         })),
       });
@@ -58,7 +58,7 @@ export function createApp() {
         return reply.status(400).send({
           message: 'Validation error',
           errors: result.error.issues.map(issue => ({
-            field: issue.path,
+            field: issue.path.join('.'),
             message: issue.message,
           })),
         });
@@ -72,6 +72,33 @@ export function createApp() {
       products.push(newProduct);
 
       return reply.status(201).send(newProduct);
+  });
+
+  app.delete('/api/products/:productId', async (request, reply) => {
+    const { productId } = request.params as { productId: string };
+    const result = productIdSchema.safeParse(productId);
+
+    if (!result.success) {
+      return reply.status(400).send({
+        message: 'Validation error',
+        errors: result.error.issues.map(issue => ({
+          param: 'productId',
+          message: issue.message,
+        })),
+      });
+    }
+
+    const productIndex = products.findIndex(prod => prod.id === productId);
+
+    if (productIndex === -1) {
+      return reply.status(404).send({
+        message: 'Product not found',
+      });
+    }
+
+    products.splice(productIndex, 1);
+
+    return reply.status(204).send();
   });
 
   return app;
